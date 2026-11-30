@@ -27,22 +27,35 @@
       </label>
     </div>
 
-    <!-- Sở thích: chỉ hiện khi đã tick "Liên hệ yêu thích" -->
-    <div v-if="contactLocal.favorite" class="form-group ps-4">
+    <!-- Sở thích: hiện khi tích "Liên hệ yêu thích" -->
+    <div v-if="contactLocal.favorite" class="form-group pl-4">
       <label class="d-block"><strong>Sở thích</strong></label>
-      <div
-        v-for="h in hobbyOptions"
-        :key="h"
-        class="form-check form-check-inline"
-      >
-        <input
-          class="form-check-input"
-          type="checkbox"
-          :id="'hobby-' + h"
-          :value="h"
-          v-model="contactLocal.hobbies"
-        />
-        <label class="form-check-label" :for="'hobby-' + h">{{ h }}</label>
+      <div v-for="(subs, h) in hobbyOptions" :key="h" class="mb-2">
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            :id="'hobby-' + h"
+            :value="h"
+            v-model="contactLocal.hobbies"
+          />
+          <label class="form-check-label" :for="'hobby-' + h">
+            <strong>{{ h }}</strong>
+          </label>
+        </div>
+        <!-- Sở thích chi tiết: hiện khi đã tích sở thích chính -->
+        <div v-if="contactLocal.hobbies.includes(h)" class="pl-4">
+          <div v-for="s in subs" :key="s" class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              :id="'sub-' + h + '-' + s"
+              :checked="isSub(h, s)"
+              @change="toggleSub(h, s)"
+            />
+            <label class="form-check-label" :for="'sub-' + h + '-' + s">{{ s }}</label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -90,21 +103,51 @@ export default {
         ),
     });
     return {
-      hobbyOptions: ["Đọc sách", "Nghe nhạc", "Chơi game", "Du lịch", "Thể thao", "Nấu ăn", "Xem phim"],
+      hobbyOptions: {
+        "Đọc sách": ["Tiểu thuyết", "Truyện tranh", "Sách kỹ năng", "Khoa học", "Lịch sử"],
+        "Nghe nhạc": ["Pop", "Rock", "Jazz", "EDM", "Hip hop", "Nhạc trữ tình", "Nhạc cổ điển"],
+        "Chơi game": ["Game di động", "Game PC", "Game console", "Game nhập vai", "Game bắn súng"],
+        "Du lịch": ["Biển", "Núi", "Phượt", "Du lịch văn hóa", "Nước ngoài"],
+        "Thể thao": ["Gym", "Cầu lông", "Đá bóng", "Bóng bàn", "Bơi lội", "Chạy bộ"],
+        "Nấu ăn": ["Món Việt", "Món Âu", "Món Nhật", "Làm bánh", "Đồ uống"],
+        "Xem phim": ["Hành động", "Hài", "Tình cảm", "Kinh dị", "Hoạt hình", "Phim Hàn"],
+      },
       contactLocal: {
         ...this.contact,
         hobbies: this.contact.hobbies ?? [],
+        hobbyDetails: this.contact.hobbyDetails ?? {},
       },
       contactFormSchema,
     };
   },
   watch: {
-    // Bỏ tick "yêu thích" thì xóa luôn các sở thích đã chọn
+    // Bỏ tích "yêu thích" thì xóa hết sở thích
     "contactLocal.favorite"(value) {
-      if (!value) this.contactLocal.hobbies = [];
+      if (!value) {
+        this.contactLocal.hobbies = [];
+        this.contactLocal.hobbyDetails = {};
+      }
+    },
+    // Bỏ tích một sở thích chính thì xóa các sở thích chi tiết của nó
+    "contactLocal.hobbies"(list) {
+      const details = { ...this.contactLocal.hobbyDetails };
+      Object.keys(details).forEach((h) => {
+        if (!list.includes(h)) delete details[h];
+      });
+      this.contactLocal.hobbyDetails = details;
     },
   },
   methods: {
+    isSub(h, s) {
+      return (this.contactLocal.hobbyDetails[h] || []).includes(s);
+    },
+    toggleSub(h, s) {
+      const cur = this.contactLocal.hobbyDetails[h] || [];
+      this.contactLocal.hobbyDetails = {
+        ...this.contactLocal.hobbyDetails,
+        [h]: cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s],
+      };
+    },
     submitContact() {
       this.$emit("submit:contact", this.contactLocal);
     },

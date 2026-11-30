@@ -30,13 +30,16 @@ export default {
     </div>
     <div v-if="contact.hobbies && contact.hobbies.length" class="p-1">
       <strong>Sở thích:</strong>
-      <span
-        v-for="h in contact.hobbies"
-        :key="h"
-        class="badge bg-info text-dark ms-1"
-      >
-        {{ h }}
-      </span>
+      <div v-for="h in contact.hobbies" :key="h" class="mt-1">
+        <span class="badge badge-info">{{ h }}</span>
+        <span
+          v-for="s in (contact.hobbyDetails && contact.hobbyDetails[h]) || []"
+          :key="s"
+          class="badge badge-light border ml-1"
+        >
+          {{ s }}
+        </span>
+      </div>
     </div>
   </div>
 </template>
