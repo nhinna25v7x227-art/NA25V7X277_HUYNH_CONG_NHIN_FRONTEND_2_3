@@ -26,6 +26,26 @@
         <strong>Liên hệ yêu thích</strong>
       </label>
     </div>
+
+    <!-- Sở thích: chỉ hiện khi đã tick "Liên hệ yêu thích" -->
+    <div v-if="contactLocal.favorite" class="form-group ps-4">
+      <label class="d-block"><strong>Sở thích</strong></label>
+      <div
+        v-for="h in hobbyOptions"
+        :key="h"
+        class="form-check form-check-inline"
+      >
+        <input
+          class="form-check-input"
+          type="checkbox"
+          :id="'hobby-' + h"
+          :value="h"
+          v-model="contactLocal.hobbies"
+        />
+        <label class="form-check-label" :for="'hobby-' + h">{{ h }}</label>
+      </div>
+    </div>
+
     <div class="form-group">
       <button class="btn btn-primary">Lưu</button>
       <button v-if="contactLocal._id" type="button" class="ml-2 btn btn-danger" @click="deleteContact">
@@ -70,9 +90,19 @@ export default {
         ),
     });
     return {
-      contactLocal: this.contact,
+      hobbyOptions: ["Đọc sách", "Nghe nhạc", "Chơi game", "Du lịch", "Thể thao", "Nấu ăn", "Xem phim"],
+      contactLocal: {
+        ...this.contact,
+        hobbies: this.contact.hobbies ?? [],
+      },
       contactFormSchema,
     };
+  },
+  watch: {
+    // Bỏ tick "yêu thích" thì xóa luôn các sở thích đã chọn
+    "contactLocal.favorite"(value) {
+      if (!value) this.contactLocal.hobbies = [];
+    },
   },
   methods: {
     submitContact() {
